@@ -8,8 +8,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 set -a; . ../.env; set +a
-export LANGSMITH_PROJECT=harbor-workshop
 export PYTHONPATH=.   # So that Harbor can import the plugin in utils/.
+export LANGSMITH_PROJECT=$(uv run python -m utils.workspace)   # The Development project of the agent Workshops.
 
 who=${1:-reconciler}
 extra=("${@:2}")

@@ -4,6 +4,18 @@ import json
 import pathlib
 import shutil
 
+AGENT_ID = "workshops"   # The LangSmith agent that the workshop's traces, dataset and experiments go under.
+
+
+def workshops_project(client) -> str:
+    """The tracing project of the agent Workshops, for its Development environment. Makes the agent if it is missing."""
+    try:
+        agent = client.agents.retrieve(AGENT_ID)
+    except Exception:
+        agent = client.agents.create(id=AGENT_ID, name="Workshops", source_type="EXTERNAL", agent_type="CUSTOM")
+    development = next(e for e in agent.environments if e.environment == "DEVELOPMENT")
+    return client.read_project(project_id=development.tracer_session_id).name
+
 
 def seed_workspace(task: pathlib.Path, workspace: pathlib.Path) -> pathlib.Path:
     """Make `workspace` look like the task's sandbox: the month's files, and an empty output folder.
@@ -103,3 +115,8 @@ def run_live(command: str, columns: int = 130) -> None:
     process.wait()
     os.close(master)
     draw()
+
+
+if __name__ == "__main__":   # run.sh uses this to find the project.
+    from langsmith import Client
+    print(workshops_project(Client()))

@@ -6,17 +6,18 @@ Harbor's plugin records a trial's scores and the agent's last message. This one 
 - the verifier's scores and what it printed, on the `verification-start` step of the trial's trace
 - a link from each score to that step, so that the score's "evaluator trace" in LangSmith opens it
 
-It also attaches the dataset to the agent that has the tracing project's name, so the agent's page lists it.
+It also attaches the dataset to the agent Workshops, so the agent's page lists it.
 
     harbor run ... --plugin utils.langsmith_plugin:WorkshopPlugin --pk dataset_name=...
 """
 import asyncio
-import os
 import pathlib
 from urllib.parse import unquote, urlparse
 
 from harbor.trial.hooks import TrialEvent
 from harbor_langsmith import LangSmithPlugin
+
+from utils.workspace import AGENT_ID
 
 
 def trial_folder(result) -> pathlib.Path:
@@ -65,12 +66,12 @@ class WorkshopPlugin(LangSmithPlugin):
 
     async def on_job_end(self, job_result) -> None:
         await super().on_job_end(job_result)
-        try:   # An agent with the project's name exists once the project has traces. If there is none, skip this.
+        try:   # The notebook and run.sh make the agent. If it is missing, skip this.
             await asyncio.to_thread(self._attach_dataset)
         except Exception:
             pass
 
     def _attach_dataset(self) -> None:
-        agent = self._request("GET", f"/agents/{os.environ['LANGSMITH_PROJECT']}", ok_statuses={200}).json()
+        agent = self._request("GET", f"/agents/{AGENT_ID}", ok_statuses={200}).json()
         self._request("POST", "/workspaces/current/taggings", ok_statuses={200, 201, 409}, json={
             "tag_value_id": agent["tag_value_id"], "resource_type": "dataset", "resource_id": self._dataset_id})
