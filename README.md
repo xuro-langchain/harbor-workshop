@@ -27,7 +27,7 @@ uv sync
 
 # 3. Add your keys
 cp .env.example .env
-# Edit .env and fill it in
+# Edit .env: add your LangSmith API key and your Anthropic API key
 
 # 4. Open the workshop
 uv run jupyter lab harbor-workshop/01_harbor.ipynb
@@ -36,7 +36,7 @@ uv run jupyter lab harbor-workshop/01_harbor.ipynb
 | Key | Purpose | Source |
 |---|---|---|
 | `LANGSMITH_API_KEY` | Tracing, datasets, experiments and sandboxes | <https://smith.langchain.com> |
-| `LANGSMITH_WORKSPACE_ID` | Which workspace to use | LangSmith Settings → Workspace |
+| `LANGSMITH_WORKSPACE_ID` | Which workspace to use | Already set to RBC's workspace in `.env.example` |
 | `ANTHROPIC_API_KEY` | The models | <https://console.anthropic.com> |
 
 ## Where it lands in LangSmith
